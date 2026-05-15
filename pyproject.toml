@@ -1,0 +1,9 @@
+[project]
+name = "git-man-page-generator"
+version = "0.1.0"
+description = "Generate fake git man pages from a grammar"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+git-man-gen = "git_man_gen.cli:main"

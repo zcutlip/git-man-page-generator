@@ -1,0 +1,161 @@
+"""
+Tests for git_man_gen.grammar — the create_parser factory.
+
+TDD: these tests are written before grammar.py exists. The import at the top
+is expected to fail until the module is implemented.
+"""
+
+import pytest
+
+from git_man_gen.grammar import create_parser
+from git_man_gen.engine import Parser
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# create_parser construction
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_create_parser_works():
+    """create_parser() with no args returns a Parser instance."""
+    parser = create_parser()
+    assert isinstance(parser, Parser)
+
+
+def test_create_parser_with_seed():
+    """create_parser(seed=42) returns a Parser."""
+    parser = create_parser(seed=42)
+    assert isinstance(parser, Parser)
+
+
+def test_create_parser_different_seeds():
+    """Parsers created with different seeds can produce different output."""
+    results: set[str] = set()
+    for seed in range(30):
+        parser = create_parser(seed=seed)
+        results.add(parser.render('verb.common'))
+    # With 30 different seeds from a large [choice|choice|...] list,
+    # we should definitely see more than one unique result.
+    assert len(results) > 1, f'Expected variety across seeds, got: {results}'
+
+
+def test_create_parser_same_seed():
+    """Same seed produces identical output for the same path."""
+    parser1 = create_parser(seed=42)
+    result1 = parser1.render('verb.common')
+
+    parser2 = create_parser(seed=42)
+    result2 = parser2.render('verb.common')
+
+    assert result1 == result2
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Rendering known grammar paths
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_render_verb_common():
+    """parser.render('verb.common') returns a non-empty string."""
+    parser = create_parser(seed=0)
+    result = parser.render('verb.common')
+    assert isinstance(result, str)
+    assert len(result) > 0
+
+
+def test_verb_common_is_real():
+    """verb.common produces known English verbs across multiple seeds."""
+    known_verbs = {
+        'add', 'merge', 'commit', 'push', 'define', 'create',
+        'delete', 'change', 'check', 'call', 'find', 'get',
+        'give', 'set', 'show', 'send', 'apply',
+    }
+    found: set[str] = set()
+    for seed in range(50):
+        parser = create_parser(seed=seed)
+        found.add(parser.render('verb.common'))
+
+    overlap = found & known_verbs
+    assert len(overlap) > 0, (
+        f'None of the known verbs {known_verbs} appeared in '
+        f'rendered verb.common values: {found}'
+    )
+
+
+def test_render_sentence_nonempty():
+    """parser.render('sentence') returns a non-empty, period-terminated string."""
+    parser = create_parser(seed=7)
+    result = parser.render('sentence')
+    assert isinstance(result, str)
+    assert len(result) > 0
+    assert result.endswith('.'), f'Expected period-terminated sentence, got: {result!r}'
+
+
+def test_render_paragraph_has_sentences():
+    """parser.render('paragraph') contains at least one period (multiple sentences)."""
+    parser = create_parser(seed=3)
+    result = parser.render('paragraph')
+    assert '.' in result, f'Expected at least one period in paragraph, got: {result!r}'
+
+
+def test_render_command_name():
+    """parser.render('command-name') contains <code> tags."""
+    parser = create_parser(seed=1)
+    result = parser.render('command-name')
+    assert '<code>' in result, f'Expected <code> tags in command-name, got: {result!r}'
+    assert '</code>' in result
+
+
+def test_render_noun_plural_works():
+    """parser.render('noun.git|plural') returns a plural form.
+
+    Collect results across many seeds and verify most end with 's' (the
+    default English plural suffix).
+    """
+    results: set[str] = set()
+    for seed in range(50):
+        parser = create_parser(seed=seed)
+        results.add(parser.render('noun.git|plural'))
+
+    # Most English plurals end with 's'.  Allow a few irregulars (e.g. 'men'
+    # from man→men in PLURAL_RULES) but the majority should follow the pattern.
+    s_ending = {r for r in results if r.endswith('s')}
+    assert len(s_ending) >= len(results) * 0.5, (
+        f'Less than half of plural forms end with "s": {results}'
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Error handling
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_missing_path_raises():
+    """Rendering a nonexistent grammar path raises an exception."""
+    parser = create_parser()
+    with pytest.raises(ValueError):
+        parser.render('nonexistent.path')
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Transform registration
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_transforms_are_registered():
+    """verb.git|tense.past works and returns a past-tense form.
+
+    Most regular English past-tense verbs end with 'ed'.  Collect results
+    across many seeds and verify the majority follow the pattern.
+    """
+    results: set[str] = set()
+    for seed in range(50):
+        parser = create_parser(seed=seed)
+        results.add(parser.render('verb.git|tense.past'))
+
+    # Past-tense generally ends with 'ed' (merged, pushed, committed…).
+    # Allow for irregulars (set, reset, sent) and compound (checked out).
+    ed_ending = {r for r in results if r.endswith('ed')}
+    assert len(ed_ending) >= len(results) * 0.4, (
+        f'Less than 40% of past-tense forms end with "ed": {results}'
+    )

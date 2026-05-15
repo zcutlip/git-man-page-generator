@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run pytest with the correct PYTHONPATH for this project.
+# Usage: scripts/pytest [pytest args...]
+# Examples:
+#   scripts/pytest
+#   scripts/pytest tests/test_grammar.py -v
+#   scripts/pytest -q
+#   scripts/pytest tests/ -k "test_render" --tb=short
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+export PYTHONPATH="$PROJECT_ROOT/src"
+
+exec pytest "$@"
