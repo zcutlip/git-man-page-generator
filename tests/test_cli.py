@@ -198,5 +198,5 @@ class TestSnapshot:
 
         expected = snapshot_path.read_text()
         assert result[0] == expected, (
-            f"Snapshot mismatch. Got:\n{result[0]!r}\n\nExpected:\n{expected!r}"
+            f"Snapshot mismatch.\nGot: {result[0]!r}\nExpected: {expected!r}"
         )
