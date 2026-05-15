@@ -96,7 +96,9 @@ def test_verb_common_is_real():
 
 
 def test_render_sentence_nonempty():
-    """parser.render('sentence') returns a non-empty, period-terminated string."""
+    """parser.render('sentence') returns a non-empty, period-terminated
+    string.
+    """
     parser = create_parser(seed=7)
     result = parser.render("sentence")
     assert isinstance(result, str)
@@ -105,7 +107,9 @@ def test_render_sentence_nonempty():
 
 
 def test_render_paragraph_has_sentences():
-    """parser.render('paragraph') contains at least one period (multiple sentences)."""
+    """parser.render('paragraph') contains at least one period (multiple
+    sentences).
+    """
     parser = create_parser(seed=3)
     result = parser.render("paragraph")
     assert "." in result, f"Expected at least one period in paragraph, got: {result!r}"

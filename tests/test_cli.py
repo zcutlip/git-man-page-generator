@@ -154,7 +154,14 @@ class TestBuildPage:
 
     def test_build_page_name_override(self):
         """Output includes the overridden name in the NAME section."""
-        result = build_page("hello", "merge", "branch", "git-override", False, 1)
+        result = build_page(
+            "hello",
+            "merge",
+            "branch",
+            "git-override",
+            False,
+            1,
+        )
         assert "git-override" in result[0]
 
     def test_build_page_brief_mode(self):
