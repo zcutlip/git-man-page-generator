@@ -111,4 +111,4 @@ def format_page(
     lines.append("")
     lines.append(_format_footer(name))
 
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
