@@ -31,7 +31,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--count", type=int, default=1, help="Number of pages to generate"
     )
-    parser.add_argument("-o", "--output-dir", default=".", help="Output directory")
+    parser.add_argument(
+        "-o", "--output-dir", default=None, help="Output directory (use '-' for stdout)"
+    )
     parser.add_argument("--name", default=None, help="Override the page name")
     return parser.parse_args(argv)
 
@@ -127,15 +129,16 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     # Output
-    if args.output_dir == "-":
+    if args.output_dir == "-" or (args.output_dir is None and args.count == 1):
         # Write to stdout
         for page in pages:
             print(page)
     else:
         # Write to files
-        os.makedirs(args.output_dir, exist_ok=True)
+        out_dir = args.output_dir if args.output_dir is not None else "."
+        os.makedirs(out_dir, exist_ok=True)
         for i, page in enumerate(pages, 1):
-            filepath = os.path.join(args.output_dir, f"page_{i}.md")
+            filepath = os.path.join(out_dir, f"page_{i}.md")
             with open(filepath, "w") as f:
                 f.write(page)
             print(f"Wrote {filepath}", file=sys.stderr)

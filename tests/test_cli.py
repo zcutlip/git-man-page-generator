@@ -49,7 +49,7 @@ class TestParseArgs:
         assert ns.count == 1
         assert ns.brief is False
         assert ns.command is None
-        assert ns.output_dir == "."
+        assert ns.output_dir is None
 
     def test_parse_args_seed(self):
         """parse_args(['--seed', 'hello']) sets seed='hello'."""
