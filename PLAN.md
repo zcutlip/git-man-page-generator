@@ -254,7 +254,7 @@ def load_grammar():
     """Load grammar from JSON, register transforms. Idempotent."""
     with open(_GRAMMAR_PATH) as f:
         grammar_data = json.load(f)
-    
+
     grammar = Grammar('git-manual')
     common = Grammar('common')
     common.add_transforms(TRANSFORMS)

@@ -1,14 +1,16 @@
 """Tests for git_man_gen.cli — TDD: these will fail at import time
 until the module is written."""
 
-import pytest
 from pathlib import Path
-from git_man_gen.cli import hash_seed, parse_args, build_page
 
+import pytest
+
+from git_man_gen.cli import build_page, hash_seed, parse_args
 
 # ═══════════════════════════════════════════════════════════════════════════
 # hash_seed tests
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 class TestHashSeed:
     def test_hash_seed_deterministic(self):
@@ -38,6 +40,7 @@ class TestHashSeed:
 # ═══════════════════════════════════════════════════════════════════════════
 # parse_args tests
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 class TestParseArgs:
     def test_parse_args_defaults(self):
@@ -80,14 +83,21 @@ class TestParseArgs:
 
     def test_parse_args_full(self):
         """All flags together in one call."""
-        ns = parse_args([
-            "--seed", "hello",
-            "--brief",
-            "--command", "git-merge-branch",
-            "--count", "5",
-            "-o", "/tmp/out",
-            "--name", "git-my-cmd",
-        ])
+        ns = parse_args(
+            [
+                "--seed",
+                "hello",
+                "--brief",
+                "--command",
+                "git-merge-branch",
+                "--count",
+                "5",
+                "-o",
+                "/tmp/out",
+                "--name",
+                "git-my-cmd",
+            ]
+        )
         assert ns.seed == "hello"
         assert ns.brief is True
         assert ns.command == "git-merge-branch"
@@ -104,6 +114,7 @@ class TestParseArgs:
 # ═══════════════════════════════════════════════════════════════════════════
 # build_page tests
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 class TestBuildPage:
     def test_build_page_returns_strings(self):

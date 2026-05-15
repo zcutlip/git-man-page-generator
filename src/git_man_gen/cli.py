@@ -4,24 +4,33 @@ import os
 import random
 import sys
 
-from git_man_gen.grammar import create_parser
 from git_man_gen.formatter import format_page, html_to_text
+from git_man_gen.grammar import create_parser
 
 
 def hash_seed(seed: str) -> int:
     """Hash a seed string to a deterministic int32."""
-    digest = hashlib.sha256(seed.encode('utf-8')).digest()
+    digest = hashlib.sha256(seed.encode("utf-8")).digest()
     # Take first 4 bytes as big-endian unsigned int
-    return int.from_bytes(digest[:4], byteorder='big')
+    return int.from_bytes(digest[:4], byteorder="big")
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Generate git man pages")
-    parser.add_argument("--seed", default=None, help="Random seed for deterministic output")
-    parser.add_argument("--brief", action="store_true", default=False, help="Output brief descriptions only")
+    parser.add_argument(
+        "--seed", default=None, help="Random seed for deterministic output"
+    )
+    parser.add_argument(
+        "--brief",
+        action="store_true",
+        default=False,
+        help="Output brief descriptions only",
+    )
     parser.add_argument("--command", default=None, help="Command to generate pages for")
-    parser.add_argument("--count", type=int, default=1, help="Number of pages to generate")
+    parser.add_argument(
+        "--count", type=int, default=1, help="Number of pages to generate"
+    )
     parser.add_argument("-o", "--output-dir", default=".", help="Output directory")
     parser.add_argument("--name", default=None, help="Override the page name")
     return parser.parse_args(argv)
@@ -52,7 +61,9 @@ def build_page(
             desc = html_to_text(parser.render("command-description"))
             pages.append(desc)
         else:
-            page_name = name if name is not None else f"git-{command_verb}-{command_noun}"
+            page_name = (
+                name if name is not None else f"git-{command_verb}-{command_noun}"
+            )
 
             description = html_to_text(parser.render("command-description"))
 
@@ -69,7 +80,9 @@ def build_page(
 
             see_also: list[str] = []
 
-            page_content = format_page(page_name, description, paragraphs, options, see_also)
+            page_content = format_page(
+                page_name, description, paragraphs, options, see_also
+            )
             pages.append(page_content)
 
     return pages
@@ -90,26 +103,31 @@ def main(argv: list[str] | None = None) -> None:
 
     # Parse command
     if args.command is not None:
-        parts = args.command.split('-')
+        parts = args.command.split("-")
         # Expected format: git-verb-noun (or git-verb-compound-noun)
         # Skip 'git' prefix, first part is verb, rest is noun
-        if len(parts) >= 3 and parts[0] == 'git':
+        if len(parts) >= 3 and parts[0] == "git":
             command_verb = parts[1]
-            command_noun = '-'.join(parts[2:])
+            command_noun = "-".join(parts[2:])
         else:
-            print(f"Error: command must be in format git-verb-noun, got: {args.command}", file=sys.stderr)
+            print(
+                f"Error: command must be in format git-verb-noun, got: {args.command}",
+                file=sys.stderr,
+            )
             sys.exit(1)
     else:
         # Generate random verb and noun
         parser = create_parser(seed=hash_seed(seed))
-        command_verb = parser.render('verb.common')
-        command_noun = parser.render('noun.git')
+        command_verb = parser.render("verb.common")
+        command_noun = parser.render("noun.git")
 
     # Build pages
-    pages = build_page(seed, command_verb, command_noun, args.name, args.brief, args.count)
+    pages = build_page(
+        seed, command_verb, command_noun, args.name, args.brief, args.count
+    )
 
     # Output
-    if args.output_dir == '-':
+    if args.output_dir == "-":
         # Write to stdout
         for page in pages:
             print(page)
@@ -118,6 +136,6 @@ def main(argv: list[str] | None = None) -> None:
         os.makedirs(args.output_dir, exist_ok=True)
         for i, page in enumerate(pages, 1):
             filepath = os.path.join(args.output_dir, f"page_{i}.md")
-            with open(filepath, 'w') as f:
+            with open(filepath, "w") as f:
                 f.write(page)
             print(f"Wrote {filepath}", file=sys.stderr)

@@ -26,15 +26,15 @@ def create_parser(seed: int | None = None) -> Parser:
     if seed is not None:
         random.seed(seed)
 
-    common = Grammar('common')
+    common = Grammar("common")
     common.add_transforms(TRANSFORMS)
 
-    git_manual = Grammar('git-manual', ref_tags=('{', '}'), alt_tags=('[', ']'))
-    git_manual.require('common')
+    git_manual = Grammar("git-manual", ref_tags=("{", "}"), alt_tags=("[", "]"))
+    git_manual.require("common")
 
-    grammar_path = Path(__file__).parent.parent.parent / 'grammar.json'
+    grammar_path = Path(__file__).parent.parent.parent / "grammar.json"
     with open(grammar_path) as f:
         grammar_data = json.load(f)
     git_manual.add_grammar(grammar_data)
 
-    return Parser('git-manual')
+    return Parser("git-manual")

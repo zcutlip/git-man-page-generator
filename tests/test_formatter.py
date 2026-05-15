@@ -1,7 +1,6 @@
 """Tests for git_man_gen.formatter — TDD: these will fail at import time
 until the module is written."""
 
-import pytest
 from git_man_gen.formatter import format_page, html_to_text
 
 

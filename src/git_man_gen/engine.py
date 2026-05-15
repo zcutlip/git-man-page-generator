@@ -14,10 +14,10 @@ import random
 import re
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Utility functions
 # ---------------------------------------------------------------------------
+
 
 def _escape_regexp(string: str) -> str:
     """Escape special regex characters in a string."""
@@ -45,7 +45,7 @@ def _obj_property_path(obj: dict, path: str, silent: bool = False) -> Any:
     Returns:
         The value at the path, or None if silent and not found.
     """
-    parts = path.split('.')
+    parts = path.split(".")
     for part in parts:
         if isinstance(obj, dict) and part in obj:
             obj = obj[part]
@@ -77,7 +77,7 @@ class GrammarRegistry:
 
     @classmethod
     def register(cls, grammar_data: dict) -> None:
-        _registry[grammar_data['name']] = grammar_data
+        _registry[grammar_data["name"]] = grammar_data
 
     @classmethod
     def clear(cls) -> None:
@@ -88,6 +88,7 @@ class GrammarRegistry:
 # ---------------------------------------------------------------------------
 # Grammar
 # ---------------------------------------------------------------------------
+
 
 class Grammar:
     """Define a named grammar with transforms and rules.
@@ -101,38 +102,39 @@ class Grammar:
     def __init__(
         self,
         name: str,
-        ref_tags: tuple[str, str] = ('{', '}'),
-        alt_tags: tuple[str, str] = ('[', ']'),
+        ref_tags: tuple[str, str] = ("{", "}"),
+        alt_tags: tuple[str, str] = ("[", "]"),
     ) -> None:
         self._grammar_data = {
-            'name': name,
-            'transforms': {},
-            'grammar': {},
-            'tags': {
-                'ref': list(ref_tags),
-                'alt': list(alt_tags),
+            "name": name,
+            "transforms": {},
+            "grammar": {},
+            "tags": {
+                "ref": list(ref_tags),
+                "alt": list(alt_tags),
             },
         }
         GrammarRegistry.register(self._grammar_data)
 
     def add_transforms(self, transforms: dict) -> None:
         """Deep-merge transform functions into this grammar."""
-        _merge_recursive(self._grammar_data['transforms'], transforms)
+        _merge_recursive(self._grammar_data["transforms"], transforms)
 
     def add_grammar(self, grammar: dict) -> None:
         """Deep-merge grammar rules into this grammar."""
-        _merge_recursive(self._grammar_data['grammar'], grammar)
+        _merge_recursive(self._grammar_data["grammar"], grammar)
 
     def require(self, name: str) -> None:
         """Inherit transforms and grammar from another registered grammar."""
         required = GrammarRegistry.get(name)
-        self.add_transforms(required['transforms'])
-        self.add_grammar(required['grammar'])
+        self.add_transforms(required["transforms"])
+        self.add_grammar(required["grammar"])
 
 
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
+
 
 class Parser:
     """Bound to one registered grammar. Renders grammar paths to strings.
@@ -142,7 +144,9 @@ class Parser:
         variables: Optional dict of initial variables (accessible via $var in refs).
     """
 
-    def __init__(self, grammar_name: str, variables: dict[str, str] | None = None) -> None:
+    def __init__(
+        self, grammar_name: str, variables: dict[str, str] | None = None
+    ) -> None:
         self._grammar_data = GrammarRegistry.get(grammar_name)
         self._variables: dict[str, Any] = variables or {}
 
@@ -155,12 +159,14 @@ class Parser:
         e.g. 'noun.git|plural' or 'verb.git|tense.past'.
         """
         # Split path on '|' to extract base path and optional transforms
-        parts = path.split('|')
+        parts = path.split("|")
         base_path = parts[0]
         transforms = parts[1:]
 
         try:
-            element = _obj_property_path(self._grammar_data['grammar'], base_path, silent=False)
+            element = _obj_property_path(
+                self._grammar_data["grammar"], base_path, silent=False
+            )
         except KeyError as exc:
             raise ValueError(str(exc)) from exc
 
@@ -168,7 +174,7 @@ class Parser:
 
         # Apply each pipe-separated transform in order
         if transforms:
-            grammar_parent = base_path.split('.')[0]
+            grammar_parent = base_path.split(".")[0]
             for transform_name in transforms:
                 result = self._apply_transform(result, transform_name, grammar_parent)
 
@@ -180,7 +186,7 @@ class Parser:
 
     def get_variable(self, key: str) -> Any:
         """Get a variable value. Leading $ is stripped if present."""
-        if key and key[0] == '$':
+        if key and key[0] == "$":
             key = key[1:]
         return self._variables.get(key)
 
@@ -194,7 +200,7 @@ class Parser:
         """
         if isinstance(elements, list):
             if not elements:
-                return ''
+                return ""
             elements = random.choice(elements)
             return self._parse_grammar(elements, args)
         elif isinstance(elements, str):
@@ -209,17 +215,17 @@ class Parser:
         {ref|transform|...} — resolve grammar path, apply transforms.
         [choice1|choice2|...] — pick one randomly.
         """
-        tags = self._grammar_data['tags']
+        tags = self._grammar_data["tags"]
 
         # Build regex patterns from the grammar's tag delimiters
-        ref_open = _escape_regexp(tags['ref'][0])
-        ref_close = _escape_regexp(tags['ref'][1])
-        alt_open = _escape_regexp(tags['alt'][0])
-        alt_close = _escape_regexp(tags['alt'][1])
+        ref_open = _escape_regexp(tags["ref"][0])
+        ref_close = _escape_regexp(tags["ref"][1])
+        alt_open = _escape_regexp(tags["alt"][0])
+        alt_close = _escape_regexp(tags["alt"][1])
 
         # Ref tags consume optional whitespace around the content
-        ref_re = re.compile(rf'{ref_open}\s*(.+?)\s*{ref_close}')
-        alt_re = re.compile(rf'{alt_open}(.+?){alt_close}')
+        ref_re = re.compile(rf"{ref_open}\s*(.+?)\s*{ref_close}")
+        alt_re = re.compile(rf"{alt_open}(.+?){alt_close}")
 
         s = ref_re.sub(self._replace_ref, s)
         s = alt_re.sub(self._replace_alt, s)
@@ -230,22 +236,22 @@ class Parser:
         content = match.group(1)
 
         # Split on unescaped pipe characters
-        parts = re.split(r'(?<!\\)\|', content)
+        parts = re.split(r"(?<!\\)\|", content)
         ref = parts[0]
         transforms = parts[1:]
 
         # Check for variable assignment: ref->varname
         ref_to_variables: list[str] = []
-        ref_split = ref.split('->')
+        ref_split = ref.split("->")
         if len(ref_split) > 1:
             ref = ref_split[0]
             ref_to_variables = ref_split[1:]
 
-        grammar_parent = ''
-        ref_value: Any = ''
+        grammar_parent = ""
+        ref_value: Any = ""
         ref_args: list = []
 
-        if ref.startswith('$'):
+        if ref.startswith("$"):
             # --- Variable reference: $varname [fallback_path] ---
             var_parts = ref.split(None, 1)  # split on whitespace, max 2 parts
             key = var_parts[0][1:]  # strip leading $
@@ -254,27 +260,33 @@ class Parser:
             if key in self._variables:
                 ref_value = self._variables[key]
             elif fallback:
-                ref_value = _obj_property_path(self._grammar_data['grammar'], fallback, silent=False)
-                grammar_parent = fallback.split('.')[0]
+                ref_value = _obj_property_path(
+                    self._grammar_data["grammar"], fallback, silent=False
+                )
+                grammar_parent = fallback.split(".")[0]
             else:
                 raise ValueError(f"Undefined variable: ${key}")
 
-        elif (ref.startswith('"') and ref.endswith('"')) or (ref.startswith("'") and ref.endswith("'")):
+        elif (ref.startswith('"') and ref.endswith('"')) or (
+            ref.startswith("'") and ref.endswith("'")
+        ):
             # --- Static string literal ---
             ref_value = ref[1:-1]
 
         else:
             # --- Grammar reference: dotted.path (possibly with function args) ---
-            ref_data = re.match(r'^([\w.\-]+)(?:\s*\((.+)\))?$', ref)
+            ref_data = re.match(r"^([\w.\-]+)(?:\s*\((.+)\))?$", ref)
             if ref_data and ref_data.group(2):
                 try:
-                    ref_args = json.loads(f'[{ref_data.group(2)}]')
+                    ref_args = json.loads(f"[{ref_data.group(2)}]")
                 except json.JSONDecodeError as e:
                     raise ValueError(f"JSON parse error: {e}")
                 ref = ref_data.group(1)
 
-            ref_value = _obj_property_path(self._grammar_data['grammar'], ref, silent=False)
-            grammar_parent = ref.split('.')[0]
+            ref_value = _obj_property_path(
+                self._grammar_data["grammar"], ref, silent=False
+            )
+            grammar_parent = ref.split(".")[0]
 
         # Resolve the raw value through the parser (handles nested refs/alts)
         ref_value = self._parse_grammar(ref_value, ref_args)
@@ -299,11 +311,11 @@ class Parser:
         content = match.group(1)
 
         # Split on unescaped pipe characters
-        choices = re.split(r'(?<!\\)\|', content)
+        choices = re.split(r"(?<!\\)\|", content)
 
         # Single element → 50% chance of showing nothing (empty string)
         if len(choices) == 1:
-            choices.append('')
+            choices.append("")
 
         return random.choice(choices)
 
@@ -317,13 +329,13 @@ class Parser:
         """
         # Check for variable assignment through transform: transform->varname
         transform_to_variables: list[str] = []
-        transform_split = transform.split('->')
+        transform_split = transform.split("->")
         if len(transform_split) > 1:
             transform = transform_split[0]
             transform_to_variables = transform_split[1:]
 
         # Parse function arguments: transform_name(args)
-        transform_data = re.match(r'^([\w.\-]+)(?:\s*\((.+)\))?$', transform)
+        transform_data = re.match(r"^([\w.\-]+)(?:\s*\((.+)\))?$", transform)
         if not transform_data:
             raise ValueError(f"Invalid transform syntax: {transform}")
 
@@ -331,11 +343,11 @@ class Parser:
         call_args: list = [value]
         if transform_data.group(2):
             try:
-                call_args.extend(json.loads(f'[{transform_data.group(2)}]'))
+                call_args.extend(json.loads(f"[{transform_data.group(2)}]"))
             except json.JSONDecodeError as e:
                 raise ValueError(f"JSON parse error in transform args: {e}")
 
-        transforms = self._grammar_data['transforms']
+        transforms = self._grammar_data["transforms"]
 
         # Three-level scoping
         transform_path: str | None = None
@@ -343,12 +355,12 @@ class Parser:
         if transform_fn is not None:
             transform_path = transform_name
         else:
-            common_key = f'__common__.{transform_name}'
+            common_key = f"__common__.{transform_name}"
             transform_fn = _obj_property_path(transforms, common_key, silent=True)
             if transform_fn is not None:
                 transform_path = common_key
             elif grammar_parent:
-                parent_key = f'{grammar_parent}.{transform_name}'
+                parent_key = f"{grammar_parent}.{transform_name}"
                 transform_fn = _obj_property_path(transforms, parent_key, silent=True)
                 if transform_fn is not None:
                     transform_path = parent_key
