@@ -9,6 +9,11 @@ repos:
         exclude: ^\.vscode\/.*$
       - id: check-merge-conflict
       - id: check-case-conflict
+  - repo: https://github.com/maresb/check-json5
+    rev: v1.0.1
+    hooks:
+      - id: check-json5
+        files: \.jsonc$
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
     hooks:
