@@ -7,3 +7,6 @@ dependencies = []
 
 [project.scripts]
 git-man-gen = "git_man_gen.cli:main"
+
+[tool.setuptools.package-data]
+git_man_gen = ["data/grammar.json"]

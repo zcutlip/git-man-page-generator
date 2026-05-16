@@ -4,7 +4,7 @@ Grammar factory — creates configured Parser instances for the git-manual gramm
 
 import json
 import random
-from pathlib import Path
+from importlib import resources
 
 from git_man_gen.engine import Grammar, Parser
 from git_man_gen.transforms import TRANSFORMS
@@ -19,9 +19,6 @@ def create_parser(seed: int | None = None) -> Parser:
 
     Returns:
         A Parser bound to the 'git-manual' grammar.
-
-    Raises:
-        FileNotFoundError: If grammar.json is not found at the project root.
     """
     if seed is not None:
         random.seed(seed)
@@ -32,8 +29,7 @@ def create_parser(seed: int | None = None) -> Parser:
     git_manual = Grammar("git-manual", ref_tags=("{", "}"), alt_tags=("[", "]"))
     git_manual.require("common")
 
-    grammar_path = Path(__file__).parent.parent.parent / "grammar.json"
-    with open(grammar_path) as f:
+    with resources.files("git_man_gen.data").joinpath("grammar.json").open() as f:
         grammar_data = json.load(f)
     git_manual.add_grammar(grammar_data)
 
