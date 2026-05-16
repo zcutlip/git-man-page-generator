@@ -60,18 +60,18 @@
   "determiner": "[a few|all|any|some|the|various]",
   "subject": "[you|the user|the {command-name} command]",
   "command-name-raw": "git-{verb.common}-{noun.git}",
-  "command-name": "<code>{command-name-raw}</code>",
+  "command-name": "`{command-name-raw}`",
   "command-option-raw": "--[{verb.common}-|]{verb.common}-{noun.git}",
-  "command-option": "<code>{command-option-raw}</code>",
+  "command-option": "`{command-option-raw}`",
   "git-path-raw": "{noun.git|plural}/{noun.git|plural}/",
-  "git-path": "<code>{git-path-raw}</code>",
+  "git-path": "`{git-path-raw}`",
   "multiple-nouns": "{determiner} {verb.git|tense.past} {noun.git|plural}",
   "located-noun": "[{noun.location} |]{noun.git}",
   "constant-noun-prefix": "[new|old|this|other|remote|local]",
   "constant-noun-constant": "{verb.common}_[{constant-noun-prefix}_|]{noun.git}",
   "constant-noun": [
-    "<i>&lt;[{constant-noun-prefix}|{verb.common}-]{noun.git}&gt;</i>",
-    "<code>{constant-noun-constant|constantify}</code>"
+    "*<[{constant-noun-prefix}|{verb.common}-]{noun.git}>*",
+    "`{constant-noun-constant|constantify}`"
   ],
   "condition": [
     "{conjunction.conditional} {constant-noun} is [not |]{verb.git|tense.past}",

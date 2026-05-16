@@ -4,7 +4,7 @@ import os
 import random
 import sys
 
-from git_man_gen.formatter import format_page, html_to_text
+from git_man_gen.formatter import format_page
 from git_man_gen.grammar import create_parser
 
 
@@ -60,24 +60,25 @@ def build_page(
         parser.set_variable("$command-noun", command_noun)
 
         if brief:
-            desc = html_to_text(parser.render("command-description"))
-            pages.append(desc)
+            desc = parser.render("command-description")
+            page_name = f"git-{command_verb}-{command_noun}"
+            desc = desc[0].upper() + desc[1:] if desc else desc
+            pages.append(f"{page_name} - {desc}")
         else:
             page_name = (
                 name if name is not None else f"git-{command_verb}-{command_noun}"
             )
 
-            description = html_to_text(parser.render("command-description"))
+            description = parser.render("command-description")
 
             paragraphs = [
-                html_to_text(parser.render("paragraph"))
-                for _ in range(random.randint(1, 2))
+                parser.render("paragraph") for _ in range(random.randint(1, 2))
             ]
 
             options = []
             for _ in range(2):
                 opt_name = parser.render("command-option-raw")
-                opt_desc = html_to_text(parser.render("option-description"))
+                opt_desc = parser.render("option-description")
                 options.append((opt_name, opt_desc))
 
             see_also: list[str] = []

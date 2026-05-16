@@ -176,6 +176,16 @@ class TestBuildPage:
         assert "DESCRIPTION" not in text
         assert "OPTIONS" not in text
 
+    def test_build_page_brief_format(self):
+        """Brief mode output includes command name and capitalized first letter."""
+        result = build_page("hello", "merge", "branch", None, True, 1)
+        text = result[0]
+        # Should start with command name
+        assert text.startswith("git-merge-branch - ")
+        # First letter after the prefix should be uppercase
+        desc = text[len("git-merge-branch - ") :]
+        assert desc[0].isupper()
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Snapshot test

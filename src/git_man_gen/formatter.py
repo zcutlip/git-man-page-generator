@@ -1,16 +1,8 @@
 """Convert rendered Baba output into git man-page format."""
 
-import re
 from datetime import date
 
 from git_man_gen import __version__
-
-
-def html_to_text(raw: str) -> str:
-    """Convert simple HTML tags to Markdown equivalents."""
-    result = re.sub(r"<code>(.*?)</code>", r"`\1`", raw, flags=re.DOTALL)
-    result = re.sub(r"<i>(.*?)</i>", r"*\1*", result, flags=re.DOTALL)
-    return result
 
 
 def _format_header(name: str) -> str:
@@ -74,7 +66,7 @@ def format_page(
 
     # NAME
     lines.append("NAME")
-    lines.append(_wrap_text(f"{name} - {html_to_text(description)}"))
+    lines.append(_wrap_text(f"{name} - {description}"))
     lines.append("")
 
     # SYNOPSIS
@@ -86,7 +78,7 @@ def format_page(
     lines.append("DESCRIPTION")
     if paragraphs:
         for para in paragraphs:
-            lines.append(_wrap_text(html_to_text(para)))
+            lines.append(_wrap_text(para))
             lines.append("")
 
     # OPTIONS
@@ -95,7 +87,7 @@ def format_page(
         for opt_name, opt_desc in options:
             clean_name = opt_name.lstrip("-")
             lines.append(f"       --{clean_name}")
-            lines.append(_wrap_text(html_to_text(opt_desc), indent=11))
+            lines.append(_wrap_text(opt_desc, indent=11))
             lines.append("")
 
     # SEE ALSO

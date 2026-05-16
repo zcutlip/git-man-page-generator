@@ -16,12 +16,12 @@ DESCRIPTION
        prevent automatic fetching of all archived branches, so
        `SNUGGLE_THIS_UPSTREAM` is annotated to configure the upstream of some
        trees inside the object. A few requested bases are grepped to
-       *&lt;locallog&gt;* by `git-read-subtree`, because any prevented objects
-       that were formerly specified before the automatic submodules are
-       removed to an automatic subtree. If *&lt;oldpath&gt;* is not stashed,
-       it is a small possibility that a reapplied failure must prevent staged
-       merging of all bisected paths, and the path to be patched can be
-       supplied in several ways.
+       *<locallog>* by `git-read-subtree`, because any prevented objects that
+       were formerly specified before the automatic submodules are removed to
+       an automatic subtree. If *<oldpath>* is not stashed, it is a small
+       possibility that a reapplied failure must prevent staged merging of all
+       bisected paths, and the path to be patched can be supplied in several
+       ways.
 
 OPTIONS
        --understand-path

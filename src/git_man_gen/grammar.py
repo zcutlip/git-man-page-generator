@@ -26,8 +26,8 @@ def create_parser(seed: int | None = None) -> Parser:
     if seed is not None:
         random.seed(seed)
 
-    common = Grammar("common")
-    common.add_transforms(TRANSFORMS)
+    # Register common transforms (accessible by name via require())
+    Grammar("common").add_transforms(TRANSFORMS)
 
     git_manual = Grammar("git-manual", ref_tags=("{", "}"), alt_tags=("[", "]"))
     git_manual.require("common")

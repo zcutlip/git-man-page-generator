@@ -116,11 +116,13 @@ def test_render_paragraph_has_sentences():
 
 
 def test_render_command_name():
-    """parser.render('command-name') contains <code> tags."""
+    """parser.render('command-name') renders with Markdown backticks."""
     parser = create_parser(seed=1)
     result = parser.render("command-name")
-    assert "<code>" in result, f"Expected <code> tags in command-name, got: {result!r}"
-    assert "</code>" in result
+    assert result.startswith("`"), (
+        f"Expected backticks in command-name, got: {result!r}"
+    )
+    assert result.endswith("`"), f"Expected backticks in command-name, got: {result!r}"
 
 
 def test_render_noun_plural_works():
