@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 import json
 import sys
+from pathlib import Path
 
 try:
-    with open("grammar.json") as f:
+    grammar_path = (
+        Path(__file__).parent.parent / "src" / "git_man_gen" / "data" / "grammar.json"
+    )
+    with open(grammar_path) as f:
         json.load(f)
     print("grammar.json is valid JSON")
     sys.exit(0)
