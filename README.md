@@ -34,6 +34,14 @@ GIT
 Git 0.1.0                     2026-05-15                     GIT-PIN-BRANCH(1)
 ```
 
+## Examples
+
+See the `examples/` directory for sample output:
+
+- [`git-dry-history.md`](examples/git-dry-history.md)
+- [`git-endure-branch.md`](examples/git-endure-branch.md)
+- [`git-snatch-tag.md`](examples/git-snatch-tag.md)
+
 ## Installation
 
 ```bash
