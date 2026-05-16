@@ -1,5 +1,15 @@
 # Agent Instructions
 
+## Test-Driven Development
+
+**TDD is the prime directive.** Every feature or bug fix starts with one or more failing tests. Write the test first, watch it fail, then write the minimum code to make it pass.
+
+When a bug is discovered, there are actually two failures:
+1. No test caught the bug
+2. The bug itself
+
+Always fix both: write a test that would have caught it, then fix the bug.
+
 ## Git Commits
 
 **Never commit without explicit permission.** Always ask before running `git commit`.
@@ -122,3 +132,19 @@ Transforms are resolved in three levels (first match wins):
 1. Exact path (e.g., `verb.tense.past`)
 2. `__common__` namespace (e.g., `__common__.uppercase-first`)
 3. Grammar parent namespace (e.g., `verb.uppercase-first`)
+
+### Command description requires variables
+
+`command-action` and `command-description` templates reference `$command-verb` and `$command-noun` variables. You must call `parser.set_variable("$command-verb", verb)` and `parser.set_variable("$command-noun", noun)` before rendering these paths, or the parser will raise an error.
+
+### Parser creates a fresh grammar each time
+
+`create_parser()` in `grammar.py` rebuilds and re-registers the entire grammar registry on every call. It's fine to reuse a parser instance, but don't assume grammar state persists across `create_parser()` calls — the old registry is destroyed and replaced.
+
+### --command parsing handles compound nouns
+
+The `--command` flag expects `git-verb-noun` format. It splits on `-`: the first part after `git` is the verb, everything else joined back with `-` is the noun. So `git-check-out-index` → verb=`check`, noun=`out-index`.
+
+### past-participle reuses past tense rules
+
+There is no separate conjugation table for past participles. The `past-participle` transform maps to `PAST_RULES` (same as `past`). Adding exceptions to `PAST_RULES` affects both transforms.
