@@ -40,8 +40,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def build_page(
     seed: str,
-    command_verb: str,
-    command_noun: str,
+    command_verb: str | None,
+    command_noun: str | None,
     name: str | None,
     brief: bool,
     count: int,
@@ -56,18 +56,20 @@ def build_page(
         page_seed = f"{seed}-{i}"
         seed_int = hash_seed(page_seed)
         parser = create_parser(seed=seed_int)
-        parser.set_variable("$command-verb", command_verb)
-        parser.set_variable("$command-noun", command_noun)
+        verb = (
+            command_verb if command_verb is not None else parser.render("verb.common")
+        )
+        noun = command_noun if command_noun is not None else parser.render("noun.git")
+        parser.set_variable("$command-verb", verb)
+        parser.set_variable("$command-noun", noun)
 
         if brief:
             desc = parser.render("command-description")
-            page_name = f"git-{command_verb}-{command_noun}"
+            page_name = f"git-{verb}-{noun}"
             desc = desc[0].upper() + desc[1:] if desc else desc
             pages.append(f"{page_name} - {desc}")
         else:
-            page_name = (
-                name if name is not None else f"git-{command_verb}-{command_noun}"
-            )
+            page_name = name if name is not None else f"git-{verb}-{noun}"
 
             description = parser.render("command-description")
 
@@ -119,10 +121,8 @@ def main(argv: list[str] | None = None) -> None:
             )
             sys.exit(1)
     else:
-        # Generate random verb and noun
-        parser = create_parser(seed=hash_seed(seed))
-        command_verb = parser.render("verb.common")
-        command_noun = parser.render("noun.git")
+        command_verb = None
+        command_noun = None
 
     # Build pages
     pages = build_page(

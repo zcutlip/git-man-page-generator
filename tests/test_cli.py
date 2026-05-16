@@ -1,6 +1,7 @@
 """Tests for git_man_gen.cli — TDD: these will fail at import time
 until the module is written."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -151,6 +152,18 @@ class TestBuildPage:
             "All seeds produced identical output — "
             "different seeds should produce variation"
         )
+
+    def test_build_page_different_commands(self):
+        """Multiple pages should have different command names when verb/noun are None."""
+        count = 5
+        result = build_page("hello", None, None, None, False, count)
+        # Extract command names from header lines
+        names = set()
+        for page in result:
+            match = re.search(r"GIT-([A-Z0-9-]+)\(1\)", page)
+            if match:
+                names.add(match.group(1))
+        assert len(names) == count, "All pages have the same command name"
 
     def test_build_page_name_override(self):
         """Output includes the overridden name in the NAME section."""
