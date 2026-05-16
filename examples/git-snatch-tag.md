@@ -1,3 +1,4 @@
+```manpage
 GIT-SNATCH-TAG(1)                 Git Manual                 GIT-SNATCH-TAG(1)
 
 NAME
@@ -28,3 +29,4 @@ GIT
        Part of the git(1) suite
 
 Git 0.1.0                     2026-05-15                     GIT-SNATCH-TAG(1)
+```
