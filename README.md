@@ -134,4 +134,4 @@ pre-commit run --all-files
 
 ## Background
 
-This is a clean-room Python port of [git-man-page-generator-legacy](https://github.com/Lokaltog/git-man-page-generator-legacy). The legacy project uses the [Baba](https://github.com/Lokaltog/baba) JS engine to generate garbage text inspired by the Dada Engine. The grammar was extracted from the legacy repo into `grammar.json`, and the engine was ported to Python with zero external dependencies.
+This is a clean-room Python port of [git-man-page-generator-legacy](https://github.com/Lokaltog/git-man-page-generator-legacy). The legacy project uses the [Baba](https://github.com/Lokaltog/baba) JS engine to generate garbage text inspired by the Dada Engine. The grammar was extracted from the legacy repo into `src/git_man_gen/data/grammar.json`, and the engine was ported to Python with zero external dependencies.

@@ -63,7 +63,10 @@ src/git_man_gen/
 ├── transforms.py        # Conjugation, plural, etc.
 ├── grammar.py           # Loads grammar.json, creates Parser
 ├── formatter.py         # Markdown output
-└── cli.py               # argparse entrypoint + main()
+├── cli.py               # argparse entrypoint + main()
+└── data/
+    ├── __init__.py
+    └── grammar.json     # Extracted from legacy JS repo
 
 tests/
 ├── test_engine.py
@@ -79,7 +82,7 @@ tests/
 
 - **Zero external dependencies** — stdlib only
 - **TDD** — all code changes should be backed by tests
-- **Grammar data** lives in `grammar.json` (extracted once from legacy JS repo)
+- **Grammar data** lives in `data/grammar.json` (extracted once from legacy JS repo, accessed via `importlib.resources`)
 - **Seed is always printed to stderr** so users can reproduce output they like
 
 ## Non-Obvious Details
