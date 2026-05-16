@@ -1,0 +1,98 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "permission": {
+        "*": "ask",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "bash": {
+            "*": "ask",
+            "git status *": "allow",
+            "git diff *": "allow",
+            "git log *": "allow",
+            "git branch *": "allow",
+            "flake8 *": "allow",
+            "mypy *": "allow",
+            "ls *": "allow",
+            "ls*": "allow",
+            "cat *": "allow",
+            "grep *": "allow",
+            "rm test-issue*": "allow",
+            "rm *": "deny",
+            "git push *": "ask",
+            "git commit *": "ask",
+            "head *": "allow",
+            "tail *": "allow",
+            "**/scripts/pytest": "allow",
+            "**/scripts/pytest*": "allow",
+            "**/scripts/pytest *": "allow",
+            "**/scripts/validate-json.py": "allow",
+            "**/scripts/regenerate_snapshot.py": "allow"
+        },
+        "edit": "ask",
+        "webfetch": "ask",
+        "websearch": "ask",
+        "codesearch": "ask",
+        "external_directory": "ask"
+    },
+    // "agent": {
+    //     "plan": {
+    //         "mode": "primary",
+    //         "model": "opencode-go/kimi-k2.6",
+    //         "temperature": 1,
+    //         "permission": {
+    //             "edit": "deny",
+    //             "write": "deny",
+    //             "question": "allow",
+    //             "read": {
+    //                 "*": "deny",
+    //                 "**/docs/**": "allow",
+    //                 "**/*.md": "allow"
+    //             },
+    //             "bash": {
+    //                 "**/scripts/run-tests.sh *": "allow"
+    //             }
+    //         }
+    //     },
+    //     "build": {
+    //         "mode": "primary",
+    //         "model": "opencode-go/kimi-k2.6",
+    //         "temperature": 1,
+    //         "permission": {
+    //             "task": "allow",
+    //             "edit": "ask"
+    //         },
+    //     },
+    //     "explore": {
+    //         "mode": "subagent",
+    //         "model": "opencode-go/kimi-k2.6"
+    //     },
+    //     "commit": {
+    //         "mode": "subagent",
+    //         "model": "opencode-go/kimi-k2.6"
+    //     },
+    //     "coder": {
+    //         "mode": "subagent",
+    //         "model": "opencode-go/kimi-k2.6"
+    //     },
+    //     "lint": {
+    //         "mode": "subagent",
+    //         "model": "opencode-go/minimax-m2.5"
+    //     },
+    //     "test": {
+    //         "mode": "subagent",
+    //         "model": "opencode/big-pickle"
+    //     },
+    //     "fixer": {
+    //         "mode": "primary",
+    //         "model": "opencode-go/minimax-m2.5",
+    //         "permission": {
+    //             "bash": {
+    //                 "./scripts/run-tests.sh*": "allow",
+    //                 "./scripts/run-tests.sh *": "allow"
+    //             }
+    //         }
+    //     }
+    // }
+}
