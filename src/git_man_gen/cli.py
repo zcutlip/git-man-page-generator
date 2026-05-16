@@ -4,7 +4,7 @@ import os
 import random
 import sys
 
-from git_man_gen.formatter import format_page
+from git_man_gen.formatter import format_page, format_page_markdown
 from git_man_gen.grammar import create_parser
 
 
@@ -35,6 +35,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "-o", "--output-dir", default=None, help="Output directory (use '-' for stdout)"
     )
     parser.add_argument("--name", default=None, help="Override the page name")
+    parser.add_argument(
+        "--format",
+        choices=["manpage", "markdown"],
+        default="manpage",
+        help="Output format (default: manpage)",
+    )
     return parser.parse_args(argv)
 
 
@@ -45,6 +51,7 @@ def build_page(
     name: str | None,
     brief: bool,
     count: int,
+    format: str = "manpage",
 ) -> list[str]:
     """Generate man page content.
 
@@ -85,9 +92,14 @@ def build_page(
 
             see_also: list[str] = []
 
-            page_content = format_page(
-                page_name, description, paragraphs, options, see_also
-            )
+            if format == "markdown":
+                page_content = format_page_markdown(
+                    page_name, description, paragraphs, options, see_also
+                )
+            else:
+                page_content = format_page(
+                    page_name, description, paragraphs, options, see_also
+                )
             pages.append(page_content)
 
     return pages
@@ -126,7 +138,7 @@ def main(argv: list[str] | None = None) -> None:
 
     # Build pages
     pages = build_page(
-        seed, command_verb, command_noun, args.name, args.brief, args.count
+        seed, command_verb, command_noun, args.name, args.brief, args.count, args.format
     )
 
     # Output

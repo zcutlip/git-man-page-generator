@@ -104,3 +104,82 @@ def format_page(
     lines.append(_format_footer(name))
 
     return "\n".join(lines) + "\n"
+
+
+def _wrap_markdown(text: str, width: int = 80) -> str:
+    """Wrap Markdown text to fit within width, preserving inline formatting."""
+    words = text.split()
+    lines = []
+    current = ""
+    for word in words:
+        if current and len(current) + 1 + len(word) <= width:
+            current += " " + word
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return "\n".join(lines)
+
+
+def format_page_markdown(
+    name: str,
+    description: str,
+    paragraphs: list[str],
+    options: list[tuple[str, str]],
+    see_also: list[str],
+) -> str:
+    """Produce a proper Markdown document with # headers.
+
+    Looks good both as raw source in an editor and when rendered
+    by a browser or Markdown viewer.
+    """
+    lines: list[str] = []
+
+    # Title
+    lines.append(f"# {name}(1)")
+    lines.append("")
+
+    # NAME
+    lines.append("## NAME")
+    lines.append("")
+    lines.append(f"`{name}` - {description}")
+    lines.append("")
+
+    # SYNOPSIS
+    lines.append("## SYNOPSIS")
+    lines.append("")
+    lines.append(f"`{name}`")
+    lines.append("")
+
+    # DESCRIPTION
+    lines.append("## DESCRIPTION")
+    lines.append("")
+    if paragraphs:
+        for para in paragraphs:
+            lines.append(_wrap_markdown(para))
+            lines.append("")
+
+    # OPTIONS
+    if options:
+        lines.append("## OPTIONS")
+        lines.append("")
+        for opt_name, opt_desc in options:
+            clean_name = opt_name.lstrip("-")
+            lines.append(f"- `--{clean_name}`: {opt_desc}")
+        lines.append("")
+
+    # SEE ALSO
+    if see_also:
+        lines.append("## SEE ALSO")
+        lines.append("")
+        for ref in see_also:
+            lines.append(f"- `{ref}`")
+        lines.append("")
+
+    # Footer
+    lines.append("---")
+    lines.append(f"*Git {__version__} • {date.today().isoformat()} • {name}(1)*")
+
+    return "\n".join(lines) + "\n"

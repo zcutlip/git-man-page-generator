@@ -1,7 +1,7 @@
 """Tests for git_man_gen.formatter — TDD: these will fail at import time
 until the module is written."""
 
-from git_man_gen.formatter import format_page
+from git_man_gen.formatter import format_page, format_page_markdown
 
 
 class TestMarkdownInput:
@@ -81,3 +81,80 @@ class TestFormatPage:
         # Description text is Markdown from the grammar, passed through as-is.
         out = format_page("x", "`foo` does *bar*", [], [], [])
         assert "`foo` does *bar*" in out
+
+
+class TestFormatPageMarkdown:
+    """format_page_markdown produces proper Markdown with # headers."""
+
+    def test_has_markdown_headers(self):
+        out = format_page_markdown("git-foo", "Does foo things", [], [], [])
+        assert "# git-foo(1)" in out
+        assert "## NAME" in out
+        assert "## SYNOPSIS" in out
+        assert "## DESCRIPTION" in out
+
+    def test_name_section(self):
+        out = format_page_markdown("git-foo", "Does foo things", [], [], [])
+        assert "git-foo" in out
+        assert "Does foo things" in out
+
+    def test_synopsis_section(self):
+        out = format_page_markdown("git-foo", "Does foo things", [], [], [])
+        assert "## SYNOPSIS" in out
+        assert "git-foo" in out
+
+    def test_description_section(self):
+        out = format_page_markdown(
+            "x", "y", ["First paragraph.", "Second paragraph."], [], []
+        )
+        assert "First paragraph." in out
+        assert "Second paragraph." in out
+
+    def test_options_section(self):
+        out = format_page_markdown(
+            "x",
+            "y",
+            [],
+            [("verbose", "Be verbose"), ("quiet", "Be quiet")],
+            [],
+        )
+        assert "## OPTIONS" in out
+        assert "--verbose" in out
+        assert "Be verbose" in out
+        assert "--quiet" in out
+        assert "Be quiet" in out
+
+    def test_options_with_existing_dashes(self):
+        """Option names that already start with -- should not get doubled."""
+        out = format_page_markdown(
+            "x",
+            "y",
+            [],
+            [("--inspire-activate-origin", "Do something")],
+            [],
+        )
+        assert "--inspire-activate-origin" in out
+        assert "----inspire" not in out
+
+    def test_see_also_section(self):
+        out = format_page_markdown("x", "y", [], [], ["git-foo(1)", "git-bar(1)"])
+        assert "## SEE ALSO" in out
+        assert "git-foo(1)" in out
+        assert "git-bar(1)" in out
+
+    def test_empty_everything(self):
+        out = format_page_markdown("x", "y", [], [], [])
+        assert isinstance(out, str)
+
+    def test_markdown_backticks_preserved(self):
+        out = format_page_markdown("x", "`foo` does bar", [], [], [])
+        assert "`foo`" in out
+
+    def test_markdown_asterisks_preserved(self):
+        out = format_page_markdown("x", "*italic* text", [], [], [])
+        assert "*italic*" in out
+
+    def test_footer_present(self):
+        out = format_page_markdown("git-foo", "Does foo things", [], [], [])
+        # Footer should contain version info
+        assert "Git" in out

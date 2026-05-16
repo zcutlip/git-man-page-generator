@@ -111,6 +111,21 @@ class TestParseArgs:
         with pytest.raises(SystemExit):
             parse_args(["--count", "notanumber"])
 
+    def test_parse_args_format_default(self):
+        """parse_args([]) defaults to format='manpage'."""
+        ns = parse_args([])
+        assert ns.format == "manpage"
+
+    def test_parse_args_format_markdown(self):
+        """parse_args(['--format', 'markdown']) sets format='markdown'."""
+        ns = parse_args(["--format", "markdown"])
+        assert ns.format == "markdown"
+
+    def test_parse_args_format_manpage(self):
+        """parse_args(['--format', 'manpage']) sets format='manpage'."""
+        ns = parse_args(["--format", "manpage"])
+        assert ns.format == "manpage"
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # build_page tests
@@ -198,6 +213,28 @@ class TestBuildPage:
         # First letter after the prefix should be uppercase
         desc = text[len("git-merge-branch - ") :]
         assert desc[0].isupper()
+
+    def test_build_page_markdown_format(self):
+        """Markdown format output uses # headers."""
+        result = build_page(
+            "hello", "merge", "branch", None, False, 1, format="markdown"
+        )
+        text = result[0]
+        assert "# git-merge-branch(1)" in text
+        assert "## NAME" in text
+        assert "## DESCRIPTION" in text
+
+    def test_build_page_markdown_vs_manpage(self):
+        """Same seed, different formats produce different output structure."""
+        result_md = build_page(
+            "hello", "merge", "branch", None, False, 1, format="markdown"
+        )
+        result_man = build_page(
+            "hello", "merge", "branch", None, False, 1, format="manpage"
+        )
+        # Markdown should have # headers, manpage should not
+        assert "# git-merge-branch(1)" in result_md[0]
+        assert "# git-merge-branch(1)" not in result_man[0]
 
 
 # ═══════════════════════════════════════════════════════════════════════════
