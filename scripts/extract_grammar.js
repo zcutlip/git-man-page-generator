@@ -24,4 +24,22 @@ function checkNoFunctions(obj, path) {
 }
 checkNoFunctions(grammar, 'grammar');
 
-process.stdout.write(JSON.stringify(grammar, null, 2));
+// Convert HTML tags to Markdown (legacy JS grammar uses HTML, Python uses Markdown)
+function htmlToMarkdown(obj) {
+    if (typeof obj === 'string') {
+        return obj
+            .replace(/<code>(.*?)<\/code>/g, '`$1`')
+            .replace(/<i>(.*?)<\/i>/g, '*$1*')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>');
+    }
+    if (Array.isArray(obj)) return obj.map(htmlToMarkdown);
+    if (obj && typeof obj === 'object') {
+        var result = {};
+        Object.keys(obj).forEach(function(k) { result[k] = htmlToMarkdown(obj[k]); });
+        return result;
+    }
+    return obj;
+}
+
+process.stdout.write(JSON.stringify(htmlToMarkdown(grammar), null, 2));

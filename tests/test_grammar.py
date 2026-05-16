@@ -145,6 +145,62 @@ def test_render_noun_plural_works():
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+# Grammar data integrity — no HTML in grammar.json
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_grammar_no_html_tags():
+    """Grammar produces Markdown, not HTML.
+
+    Regression test: grammar.json must not contain <code>, <i>, &lt;,
+    or &gt;.  If the extraction script is re-run without the
+    HTML-to-Markdown conversion, this test will catch it.
+    """
+    html_patterns = ["<code>", "</code>", "<i>", "</i>", "&lt;", "&gt;"]
+    for seed in range(20):
+        parser = create_parser(seed=seed)
+        for path in [
+            "command-name",
+            "command-option",
+            "git-path",
+            "constant-noun",
+            "sentence",
+            "paragraph",
+            "statement",
+        ]:
+            result = parser.render(path)
+            for pattern in html_patterns:
+                assert pattern not in result, (
+                    f"HTML tag {pattern!r} found in rendered {path!r} "
+                    f"(seed={seed}): {result!r}"
+                )
+
+
+def test_grammar_uses_markdown():
+    """Grammar produces Markdown syntax (backticks, asterisks).
+
+    Verifies that the grammar data actually uses Markdown formatting
+    rather than plain text where formatting is expected.
+    """
+    # command-name should be wrapped in backticks
+    parser = create_parser(seed=1)
+    result = parser.render("command-name")
+    assert "`" in result, f"Expected backticks in command-name, got: {result!r}"
+
+    # constant-noun should contain either backticks or asterisks
+    found_markdown = False
+    for seed in range(20):
+        parser = create_parser(seed=seed)
+        result = parser.render("constant-noun")
+        if "`" in result or "*" in result:
+            found_markdown = True
+            break
+    assert found_markdown, (
+        "constant-noun never produced Markdown formatting across 20 seeds"
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════
 # Error handling
 # ═══════════════════════════════════════════════════════════════════════════
 
