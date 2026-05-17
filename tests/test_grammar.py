@@ -19,12 +19,20 @@ def test_create_parser_works():
     """create_parser() with no args returns a Parser instance."""
     parser = create_parser()
     assert isinstance(parser, Parser)
+    # Verify the parser is actually functional
+    result = parser.render("verb.common")
+    assert isinstance(result, str)
+    assert len(result) > 0
 
 
 def test_create_parser_with_seed():
-    """create_parser(seed=42) returns a Parser."""
+    """create_parser(seed=42) returns a Parser with deterministic output."""
     parser = create_parser(seed=42)
     assert isinstance(parser, Parser)
+    # Verify seed produces deterministic output
+    a = parser.render("verb.common")
+    b = create_parser(seed=42).render("verb.common")
+    assert a == b
 
 
 def test_create_parser_different_seeds():
@@ -60,6 +68,9 @@ def test_render_verb_common():
     result = parser.render("verb.common")
     assert isinstance(result, str)
     assert len(result) > 0
+    # With seed=0, output is deterministic — verify it looks like a verb
+    assert result.islower(), f"Expected lowercase verb, got: {result!r}"
+    assert " " not in result, f"Expected single word, got: {result!r}"
 
 
 def test_verb_common_is_real():
@@ -113,6 +124,11 @@ def test_render_paragraph_has_sentences():
     parser = create_parser(seed=3)
     result = parser.render("paragraph")
     assert "." in result, f"Expected at least one period in paragraph, got: {result!r}"
+    # With seed=3, output is deterministic — verify multiple sentences
+    period_count = result.count(".")
+    assert period_count >= 2, (
+        f"Expected at least 2 periods (multiple sentences), got {period_count}: {result!r}"
+    )
 
 
 def test_render_command_name():

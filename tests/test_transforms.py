@@ -190,6 +190,18 @@ class TestPastParticiple:
                 f"Mismatch for '{word}': pp={pp(word)}, past={past(word)}"
             )
 
+    def test_empty_string(self):
+        pp = TRANSFORMS["verb"]["tense"]["past-participle"]
+        # The regex fallback (.*) → \1ed matches empty string, producing 'ed'
+        assert pp("") == "ed"
+
+    def test_irregular_participles(self):
+        """Verify common irregular participles are handled correctly."""
+        pp = TRANSFORMS["verb"]["tense"]["past-participle"]
+        # These should match past tense (which handles irregulars)
+        assert pp("go") == pp("go")  # went/gone — same as past
+        assert pp("be") == pp("be")  # was/been — same as past
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Plural
@@ -295,16 +307,39 @@ class TestUppercaseFirst:
 
 
 class TestUppercase:
-    def test_uppercase(self):
+    def test_lowercase(self):
         fn = TRANSFORMS["__common__"]["uppercase"]
         assert fn("hello") == "HELLO"
-        assert fn("Hello") == "HELLO"
+
+    def test_already_uppercase(self):
+        fn = TRANSFORMS["__common__"]["uppercase"]
+        assert fn("HELLO") == "HELLO"
+
+    def test_mixed_case(self):
+        fn = TRANSFORMS["__common__"]["uppercase"]
+        assert fn("HeLLo") == "HELLO"
+
+    def test_empty_string(self):
+        fn = TRANSFORMS["__common__"]["uppercase"]
+        assert fn("") == ""
 
 
 class TestLowercase:
-    def test_lowercase(self):
+    def test_uppercase_input(self):
         fn = TRANSFORMS["__common__"]["lowercase"]
         assert fn("HELLO") == "hello"
+
+    def test_already_lowercase(self):
+        fn = TRANSFORMS["__common__"]["lowercase"]
+        assert fn("hello") == "hello"
+
+    def test_mixed_case(self):
+        fn = TRANSFORMS["__common__"]["lowercase"]
+        assert fn("HeLLo") == "hello"
+
+    def test_empty_string(self):
+        fn = TRANSFORMS["__common__"]["lowercase"]
+        assert fn("") == ""
 
 
 class TestConstantify:

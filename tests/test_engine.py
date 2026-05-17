@@ -7,6 +7,8 @@ alt tags, ref tags, variables, transforms, scoping, and edge cases.
 
 import random
 
+import pytest
+
 from git_man_gen.engine import (
     Grammar,
     GrammarRegistry,
@@ -81,8 +83,6 @@ class TestGrammar:
         assert data["grammar"]["goodbye"] == "moon"
 
     def test_grammar_not_loaded_raises(self):
-        import pytest
-
         with pytest.raises(KeyError, match="not loaded"):
             Parser("nonexistent")
 
@@ -106,8 +106,6 @@ class TestParserBasic:
         assert p.render("a.b.c") == "deep"
 
     def test_missing_path_raises(self):
-        import pytest
-
         g = _setup_grammar()
         g.add_grammar({"exists": "yes"})
         p = Parser("test")
@@ -231,8 +229,11 @@ class TestRefTags:
         )
         # Actually in the Baba grammar, \{ and \} aren't used inside refs
         # since the regex is \{(.+?)\} — backslash before brace is not needed
-        # for the grammar data. But we can test that the regex handles it.
-        g.add_grammar({"test": "ok"})
+        # for the grammar data. Escaped braces are not supported and will
+        # cause a KeyError when the regex tries to resolve the path.
+        p = Parser("test")
+        with pytest.raises(KeyError):
+            p.render("literal")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -265,8 +266,6 @@ class TestVariables:
         assert p.render("greeting") == "Alice says hi"
 
     def test_dollar_var_no_fallback_raises(self):
-        import pytest
-
         g = _setup_grammar()
         g.add_grammar({"greeting": "{$missing}"})
         p = Parser("test")
@@ -373,8 +372,6 @@ class TestTransforms:
         assert p.render("msg") == "cats"
 
     def test_invalid_transform_raises(self):
-        import pytest
-
         g = _setup_grammar()
         g.add_grammar({"word": "hello", "msg": "{word|nonexistent}"})
         p = Parser("test")
@@ -479,8 +476,6 @@ class TestUtilities:
         assert _obj_property_path(obj, "a.b.c") == "found"
 
     def test_obj_property_path_missing_raises(self):
-        import pytest
-
         obj = {"a": {}}
         with pytest.raises(KeyError, match="Undefined"):
             _obj_property_path(obj, "a.b.c")

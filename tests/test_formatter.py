@@ -76,6 +76,10 @@ class TestFormatPage:
     def test_empty_everything(self):
         out = format_page("x", "y", [], [], [])
         assert isinstance(out, str)
+        assert "NAME" in out
+        assert "SYNOPSIS" in out
+        assert "DESCRIPTION" in out
+        assert "x" in out
 
     def test_description_formatted(self):
         # Description text is Markdown from the grammar, passed through as-is.
@@ -145,6 +149,10 @@ class TestFormatPageMarkdown:
     def test_empty_everything(self):
         out = format_page_markdown("x", "y", [], [], [])
         assert isinstance(out, str)
+        assert "# x(1)" in out
+        assert "## NAME" in out
+        assert "## SYNOPSIS" in out
+        assert "## DESCRIPTION" in out
 
     def test_markdown_backticks_preserved(self):
         out = format_page_markdown("x", "`foo` does bar", [], [], [])
@@ -156,5 +164,8 @@ class TestFormatPageMarkdown:
 
     def test_footer_present(self):
         out = format_page_markdown("git-foo", "Does foo things", [], [], [])
-        # Footer should contain version info
+        # Footer should contain version line with Git version, date, and command
         assert "Git" in out
+        assert "git-foo(1)" in out
+        # Footer format: *Git X.Y.Z • YYYY-MM-DD • git-foo(1)*
+        assert "*Git" in out

@@ -246,7 +246,13 @@ SNAPSHOT_DIR = Path(__file__).parent / "snapshots"
 
 class TestSnapshot:
     def test_seed_hello_snapshot(self):
-        """Full page output with seed 'hello' matches golden snapshot."""
+        """Full page output with seed 'hello' matches golden snapshot.
+
+        Date lines in the footer are stripped before comparison to avoid
+        flaky failures when the date changes.
+        """
+        import re
+
         result = build_page("hello", "merge", "branch", None, False, 1)
         snapshot_path = SNAPSHOT_DIR / "seed_hello.md"
 
@@ -257,6 +263,16 @@ class TestSnapshot:
             pytest.fail(f"Created snapshot file: {snapshot_path}")
 
         expected = snapshot_path.read_text()
-        assert result[0] == expected, (
-            f"Snapshot mismatch.\nGot: {result[0]!r}\nExpected: {expected!r}"
+
+        # Strip date lines (footer) before comparison to avoid flaky failures
+        date_pattern = re.compile(r"\d{4}-\d{2}-\d{2}")
+        result_stripped = "\n".join(
+            line for line in result[0].split("\n") if not date_pattern.search(line)
+        )
+        expected_stripped = "\n".join(
+            line for line in expected.split("\n") if not date_pattern.search(line)
+        )
+        assert result_stripped == expected_stripped, (
+            f"Snapshot mismatch.\nGot: {result_stripped!r}\n"
+            f"Expected: {expected_stripped!r}"
         )
