@@ -45,7 +45,7 @@ See the `examples/` directory for sample output:
 ## Installation
 
 ```bash
-pip install .
+pipx install git+https://codeberg.org/zcutlip/git-man-page-generator
 ```
 
 For development:
